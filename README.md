@@ -39,19 +39,35 @@ An unofficial model of China's 2027 urban surveyed and youth unemployment rates.
 | 沿用上年同月 | 0.35 |
 | 全额延续漂移 | 0.50 |
 
+## PMI 从业人员指数检验（2026-12-31）
+
+结论：加入制造业 PMI 从业人员指数**没有改善预测**，主模型不变。
+
+做法是扩展窗口样本外回测，对照与检验两边只差一个 PMI 项。这里用直接回归，和主模型写法不同，误差数值不能与上面的回测直接比较。
+
+| 预测步长 | 不含 PMI | 含当月 PMI |
+|---|---|---|
+| 1 个月 | 0.102 | 0.103 |
+| 3 个月 | 0.176 | 0.177 |
+| 6 个月 | 0.178 | 0.181 |
+| 12 个月 | 0.211 | 0.228 |
+
+年度均值回测（2021–2026）中，含当月 PMI 的误差为 0.189，三个月均值版本为 0.170，不含 PMI 为 0.218。但改善全部来自 2021 年：去掉这一年后依次为 0.187、0.186、0.182。只检验了制造业指数。
+
 ## 局限
 
 - 总体率上，本模型**没有胜过“取历史均值”**。它的 80% 区间在 6 次回测中只命中 4 次。
 - 青年率样本只有 33 个月，只能回测一年。单看 8 月，沿用上年同月的误差（0.02）小于本模型（0.33）。
 - 青年率样本里没有冲击年份，区间很可能偏窄。
 - 漂移的不确定性是人为设定的假设：回测取 0.3，正式预测取近两年同比差均值的离散度。
-- 模型不含 GDP、政策、AI 或毕业生人数。
+- 模型不含 GDP、政策、AI 或毕业生人数；PMI 检验过但未纳入。
 
 ## 运行
 
 ```bash
 pip install -r requirements.txt
 python unemployment_model.py
+python pmi_backtest.py
 ```
 
 随机种子已固定。回测和预测的月份范围写死在脚本里，追加新数据前需要一起修改。
@@ -62,6 +78,8 @@ python unemployment_model.py
 
 - `urban_unemployment.csv`：2018-01 至 2026-11，取自 [chinadata.live](https://chinadata.live/data/china-unemployment/)。其中 2025-01 至 2026-01 与国家数据库的摘录核对一致，其余月份未逐一核对原始发布。
 - `youth_unemployment.csv`：2024-03 至 2026-09 取自[中国劳动数据台](https://dashboard.laodongqushi.com/datasets/unemployment/youth_unemployment_monthly/)（该站声明整理成果采用 CC0）；2026-10、2026-11 取自媒体对统计局发布的报道。
+
+- `pmi_employment.csv`：制造业 PMI 从业人员指数，2017-01 至 2026-11，取自 [chinadata.live](https://chinadata.live/data/china-pmi-employment/)。其中 2025-09、2025-10、2026-01 至 06、2026-08 至 11 与统计局发布一致，其余月份未逐一核对。
 
 ## 许可
 
